@@ -1,7 +1,6 @@
 import uuid
 import bcrypt
 import jwt
-from models.favorite import Favorite
 from models.user import User
 from middleware.auth_middleware import auth_middleware
 from google.oauth2 import id_token as google_id_token
@@ -68,7 +67,6 @@ def login_user(user: UserLogin, db: Session = Depends(get_db)):
 @router.get("/")
 def current_user_data(db: Session = Depends(get_db), user_dic = Depends(auth_middleware)):
     user = db.query(User).filter(User.id == user_dic['uid']).options(
-        joinedload(User.favorites)
     ).first()
     
     if not user:

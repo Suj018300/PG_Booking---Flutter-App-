@@ -1,6 +1,7 @@
-from sqlalchemy import TEXT, VARCHAR, Column, LargeBinary, String
+from sqlalchemy import TEXT, VARCHAR, Column, DateTime, LargeBinary, String, func
 from models.base import Base
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, Mapped, mapped_column
+from datetime import datetime
 from sqlalchemy.dialects.postgresql import UUID
 import uuid
 
@@ -12,6 +13,8 @@ class User(Base):
     email = Column(VARCHAR(100))
     password = Column(LargeBinary, nullable=True)
     google_id = Column(String, unique=True, nullable=True)
+    create_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    user_songs = relationship('UserSong', back_populates='uploader', cascade="all, delete-orphan")
-    favorites = relationship('Favorite', back_populates='user', cascade="all, delete-orphan")
+    rooms = relationship("PGRoom", back_populates="owner", cascade="all, delete-orphan")
+    bookings = relationship("Booking", back_populates="user", cascade="all, delete-orphan")
+    saved = relationship("SavedRoom", back_populates="user", cascade="all, delete-orphan") 
